@@ -3,7 +3,7 @@ import { iso } from './context'
 import { DomainError } from './errors'
 import { recordAudit } from './audit'
 import { recordMovement } from './inventory'
-import { postTx, accountFor, reverseTxByRef, CAT } from './finance'
+import { postTx, accountFor, reverseTxByRef, CAT, requireOpenCash } from './finance'
 import { assertCashAvailable } from './cash'
 import { computeSplit, type SplitConfig } from '../domain/split'
 import {
@@ -120,6 +120,7 @@ const requireEditable = (o: OrderRow) => {
 export function openOrder(ctx: Ctx, raw: unknown) {
   const input = openOrderInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const profile = readProfile(ctx, input.mechanicId)
     if (input.customerId && !ctx.db.prepare(`SELECT 1 FROM customers WHERE id=?`).get(input.customerId)) throw new DomainError('not_found', 'Cliente não encontrado')
     const id = ctx.newId()
@@ -200,6 +201,7 @@ export function removeOrderPart(ctx: Ctx, partId: string, personId: string) {
 export function completeOrder(ctx: Ctx, raw: unknown) {
   const input = orderIdInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const o = getOrderRow(ctx, input.orderId)
     requireEditable(o)
     const parts = ctx.db.prepare(`SELECT * FROM service_order_parts WHERE order_id=?`).all(o.id) as
@@ -238,6 +240,7 @@ export function orderPaymentSummary(ctx: Ctx, orderId: string) {
 export function payOrder(ctx: Ctx, raw: unknown) {
   const input = orderPaymentsInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const o = getOrderRow(ctx, input.orderId)
     if (o.status !== 'concluida') throw new DomainError('not_completed', 'Conclua o serviço antes de receber o pagamento')
     const sum = orderPaymentSummary(ctx, o.id)
@@ -271,6 +274,7 @@ export function payOrder(ctx: Ctx, raw: unknown) {
 export function cancelOrder(ctx: Ctx, raw: unknown) {
   const input = cancelOrderInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // estorno mexe no dinheiro
     const o = getOrderRow(ctx, input.orderId)
     if (o.status === 'cancelada') throw new DomainError('already_cancelled', 'Este serviço já foi cancelado')
     if (o.status === 'concluida') {
@@ -300,6 +304,7 @@ export function cancelOrder(ctx: Ctx, raw: unknown) {
 export function registerQuickService(ctx: Ctx, raw: unknown) {
   const input = quickServiceInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const { orderId } = openOrder(ctx, { ...input, personId: input.personId })
     for (const p of input.parts) addOrderPart(ctx, { orderId, productId: p.productId, quantity: p.quantity, unitPriceCents: p.unitPriceCents, personId: input.personId })
     const done = completeOrder(ctx, { orderId, personId: input.personId })
@@ -358,6 +363,7 @@ export function mechanicBalance(ctx: Ctx, mechanicId: string) {
 export function settleMechanic(ctx: Ctx, raw: unknown) {
   const input = settleMechanicInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     readProfile(ctx, input.mechanicId)
     let list = eligibleSplits(ctx, input.mechanicId)
     if (input.orderIds) {

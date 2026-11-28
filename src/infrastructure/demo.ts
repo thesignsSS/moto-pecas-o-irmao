@@ -2,9 +2,11 @@ import type { Ctx } from '../application/context'
 import { createProduct } from '../application/products'
 import { registerPurchase } from '../application/purchases'
 import { createSupplier } from '../application/queries'
+import { openCash, closeCash } from '../application/cash'
 
 /** Dados DEMONSTRATIVOS. Só são usados com MPOI_DEMO=1, em banco separado e com banner visível. */
 export function seedDemo(ctx: Ctx): void {
+  openCash(ctx, { personId: 'person_owner', openingCents: 0 }) // compras exigem caixa aberto
   const sup = createSupplier(ctx, 'Distribuidora Demo')
   const items: Array<[string, string, string | null, number, number, number, number]> = [
     ['Pastilha de freio CG 160', 'Freios', '7890000000011', 1800, 3500, 5, 12],
@@ -17,4 +19,5 @@ export function seedDemo(ctx: Ctx): void {
     const id = createProduct(ctx, { name, category, barcode, costCents: cost, priceCents: price, minStock: min }, 'person_owner')
     registerPurchase(ctx, { personId: 'person_owner', supplierId: sup, paymentMethod: 'pix', paidCents: cost * qty, items: [{ productId: id, quantity: qty, unitCostCents: cost }] })
   }
+  closeCash(ctx, { personId: 'person_owner', countedCents: 0 })
 }

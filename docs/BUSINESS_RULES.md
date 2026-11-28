@@ -7,7 +7,7 @@
 **Cancelamento**: justificativa obrigatória; estorna lançamentos, repõe estoque, cancela fiado; não apaga nada; recusado se já houver devolução.
 **Devolução**: até o saldo vendido; reembolso proporcional (último lote exato); primeiro abate o fiado em aberto, o resto sai pela forma escolhida.
 **Compra**: saída financeira só do valor pago; saldo vira conta a pagar; quitar a conta paga só o saldo (sem dupla contagem). Compra de estoque não é despesa — vira CMV na venda.
-**Caixa**: esperado = abertura + lançamentos em dinheiro da sessão. PIX/cartão só informativos. Divergência exige justificativa e não gera lançamento. Vendas nunca bloqueadas por caixa fechado (só alerta).
+**Caixa**: esperado = abertura + lançamentos em dinheiro da sessão. PIX/cartão só informativos. Divergência exige justificativa e não gera lançamento. **Com o caixa fechado nada que envolva dinheiro ou serviço é registrado**: venda, cancelamento/devolução, abertura/conclusão/pagamento/cancelamento de serviço, entrada de peças, pagamento de conta, recebimento de fiado, despesa, repasse e transferência que envolva o caixa (`requireOpenCash`). A tela mostra "O caixa está fechado" com botão para abrir. Cadastro de produtos, estoque, relatórios e ajustes continuam liberados.
 **Classificação**: transferência (neutra), aporte, retirada do proprietário e despesa são categorias distintas; retirada não entra em "despesas".
 **Auditoria**: indicativa, sem autenticação; não é prova de autoria.
 **Oficina**:

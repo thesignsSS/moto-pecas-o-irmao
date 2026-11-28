@@ -3,7 +3,7 @@ import { iso } from './context'
 import { DomainError } from './errors'
 import { recordAudit } from './audit'
 import { recordMovement } from './inventory'
-import { postTx, accountFor, reverseTxByRef, CAT } from './finance'
+import { postTx, accountFor, reverseTxByRef, CAT, requireOpenCash } from './finance'
 import { saleInput, cancelSaleInput, returnInput } from '../shared/schemas'
 import { allocate } from '../domain/inventory'
 import { calcChange } from '../domain/cash'
@@ -17,6 +17,7 @@ type ProductRow = { id: string; name: string; price_cents: number; avg_cost_cent
 export function finalizeSale(ctx: Ctx, raw: unknown) {
   const input = saleInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const prods = new Map<string, ProductRow>()
     const lines = input.items.map((it) => {
       let p = prods.get(it.productId)
@@ -96,6 +97,7 @@ export function finalizeSale(ctx: Ctx, raw: unknown) {
 export function cancelSale(ctx: Ctx, raw: unknown) {
   const input = cancelSaleInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const sale = ctx.db.prepare(`SELECT * FROM sales WHERE id=?`).get(input.saleId) as { id: string; number: number; status: string; total_cents: number } | undefined
     if (!sale) throw new DomainError('not_found', 'Venda não encontrada')
     if (sale.status === 'cancelada') throw new DomainError('already_cancelled', 'Esta venda já foi cancelada')
@@ -127,6 +129,7 @@ export function cancelSale(ctx: Ctx, raw: unknown) {
 export function returnSaleItems(ctx: Ctx, raw: unknown) {
   const input = returnInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const sale = ctx.db.prepare(`SELECT id,number,status FROM sales WHERE id=?`).get(input.saleId) as { id: string; number: number; status: string } | undefined
     if (!sale) throw new DomainError('not_found', 'Venda não encontrada')
     if (sale.status === 'cancelada') throw new DomainError('cancelled', 'Venda cancelada não aceita devolução')

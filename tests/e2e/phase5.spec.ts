@@ -2,6 +2,7 @@ import { test, expect, _electron as electron } from '@playwright/test'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { openCash } from './open-cash'
 
 const launch = async () => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mpoi-e2e-'))
@@ -60,6 +61,12 @@ test('etiquetas: gera PDF com código de barras e dá código interno a peça se
 
 test('histórico de ações e preferências abrem; clicar em Nova venda reinicia a venda', async () => {
   const { app, win } = await launch()
+  // com o caixa fechado, as telas de dinheiro não abrem
+  await win.keyboard.press('F2')
+  await expect(win.getByRole('heading', { name: 'O caixa está fechado' })).toBeVisible()
+  await win.getByRole('button', { name: 'Início', exact: true }).click()
+  await openCash(win)
+  await win.getByRole('button', { name: 'Início', exact: true }).click()
   // tela inicial: o botão grande "Novo serviço" já abre o formulário com o mecânico escolhido
   await win.getByRole('main').getByRole('button', { name: /Novo serviço/ }).click()
   await expect(win.getByRole('dialog', { name: 'Novo serviço' })).toBeVisible()

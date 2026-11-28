@@ -4,15 +4,18 @@ import { createCtx, type Ctx } from '../src/application/context'
 import { createProduct } from '../src/application/products'
 import { registerPurchase } from '../src/application/purchases'
 import { manualStockMovement } from '../src/application/inventory'
+import { openCash } from '../src/application/cash'
 
 export const OWNER = 'person_owner'
 
-export function makeCtx(startIso = '2026-11-27T15:00:00.000Z') {
+/** Por padrão já abre o caixa (regra: nada de venda/serviço/pagamento com caixa fechado). */
+export function makeCtx(startIso = '2026-11-27T15:00:00.000Z', opts: { cash?: boolean } = {}) {
   const db = openMemoryDatabase()
   migrate(db)
   let n = 0
   const clock = { t: new Date(startIso) }
   const ctx: Ctx = createCtx(db, { now: () => new Date(clock.t), newId: () => `id-${String(++n).padStart(6, '0')}` })
+  if (opts.cash !== false) openCash(ctx, { personId: OWNER, openingCents: 0 })
   return { ctx, db, clock }
 }
 

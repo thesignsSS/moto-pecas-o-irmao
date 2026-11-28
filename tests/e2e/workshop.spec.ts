@@ -2,12 +2,14 @@ import { test, expect, _electron as electron } from '@playwright/test'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { openCash } from './open-cash'
 
 test('oficina: cadastra mecânico, registra serviço feito e paga o repasse', async () => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mpoi-e2e-'))
   const app = await electron.launch({ args: ['.'], env: { ...process.env, MPOI_DEMO: '1', MPOI_USER_DATA: userData } })
   const win = await app.firstWindow()
   await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
+  await openCash(win)
   await win.keyboard.press('F3')
   await expect(win.getByRole('heading', { name: 'Serviços' })).toBeVisible()
 
@@ -56,11 +58,13 @@ test('oficina: alterar a mão de obra de um serviço aberto grava e conclui com 
   const app = await electron.launch({ args: ['.'], env: { ...process.env, MPOI_DEMO: '1', MPOI_USER_DATA: userData } })
   const win = await app.firstWindow()
   await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
+  await openCash(win)
   await win.keyboard.press('F3')
   await win.getByRole('button', { name: /Novo serviço/ }).first().click()
   await win.getByLabel('O que será feito').fill('Troca de corrente')
   await win.getByRole('button', { name: 'Abrir serviço' }).click()
-  const labor = win.getByRole('dialog').locator('input[placeholder="0,00"]')
+  await expect(win.getByRole('dialog', { name: /Serviço nº 1/ })).toBeVisible() // espera o modal novo (o de cadastro também tem campo de valor)
+  const labor = win.getByRole('dialog', { name: /Serviço nº 1/ }).locator('input[placeholder="0,00"]')
   await labor.fill('120')
   await labor.blur()
   await expect(win.getByText('Mão de obra atualizada')).toBeVisible()

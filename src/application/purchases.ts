@@ -3,7 +3,7 @@ import { iso } from './context'
 import { DomainError } from './errors'
 import { recordAudit } from './audit'
 import { recordMovement } from './inventory'
-import { postTx, accountFor, CAT } from './finance'
+import { postTx, accountFor, CAT, requireOpenCash } from './finance'
 import { purchaseInput } from '../shared/schemas'
 import { z } from 'zod'
 
@@ -14,6 +14,7 @@ import { z } from 'zod'
 export function registerPurchase(ctx: Ctx, raw: unknown) {
   const input = purchaseInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const total = input.items.reduce((s, i) => s + i.quantity * i.unitCostCents, 0)
     if (total <= 0) throw new DomainError('zero_total', 'O valor total da compra deve ser maior que zero')
     if (input.paidCents > total) throw new DomainError('over_paid', 'Valor pago maior que o total da compra')
@@ -65,6 +66,7 @@ const payPayableInput = z.object({
 export function payPayable(ctx: Ctx, raw: unknown) {
   const input = payPayableInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const p = ctx.db.prepare(`SELECT * FROM payables WHERE id=?`).get(input.payableId) as
       | { id: string; amount_cents: number; paid_cents: number; status: string; origin_type: string } | undefined
     if (!p) throw new DomainError('not_found', 'Conta a pagar não encontrada')

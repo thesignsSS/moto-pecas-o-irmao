@@ -3,7 +3,7 @@
 **Responsável** (canto superior): só identifica quem fez a ação; **não é senha**. Nada é apagado: erros se corrigem com cancelamento, devolução ou ajuste, sempre com motivo.
 
 ## Dia a dia
-- **Abrir o caixa (F6)** de manhã com o dinheiro da gaveta; **fechar** no fim contando o dinheiro. PIX e cartão não entram na gaveta.
+- **Abrir o caixa (F6)** de manhã com o dinheiro da gaveta. **Sem caixa aberto o programa não deixa vender, registrar serviço, dar entrada em peças nem lançar despesa.** **fechar** no fim contando o dinheiro. PIX e cartão não entram na gaveta.
 - **Nova venda (F2)**: leia o código de barras (ou digite o nome); ler de novo soma 1. **F10** ou RECEBER → PIX / Dinheiro / Débito / Crédito / Fiado (várias formas = misto) → Finalizar. Em dinheiro, digite o valor recebido: o troco aparece. Clicar em "Nova venda" no menu sempre começa uma venda limpa.
 - **Código novo**: o sistema oferece cadastrar na hora.
 - **Entrada de peças (F4)**: leia as peças que chegaram, confira quantidade e custo, informe o pagamento; o restante fica em "A pagar".

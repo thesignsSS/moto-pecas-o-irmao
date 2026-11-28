@@ -26,6 +26,13 @@ export function openCashSessionId(ctx: Ctx): string | null {
   return r?.id ?? null
 }
 
+/** Regra da oficina: venda, serviço, compra, despesa e qualquer pagamento só com o caixa aberto. */
+export function requireOpenCash(ctx: Ctx): string {
+  const id = openCashSessionId(ctx)
+  if (!id) throw new DomainError('cash_closed', 'O caixa está fechado. Abra o caixa antes de registrar vendas, serviços ou pagamentos.')
+  return id
+}
+
 export type TxInput = {
   accountId: string
   direction: 'in' | 'out'
@@ -77,6 +84,7 @@ export function reverseTxByRef(ctx: Ctx, refType: string, refId: string, personI
 export function receivePayment(ctx: Ctx, raw: unknown) {
   const input = receivePaymentInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const r = ctx.db.prepare(`SELECT * FROM receivables WHERE id=?`).get(input.receivableId) as
       | { id: string; amount_cents: number; paid_cents: number; credited_cents: number; status: string; origin_type: string } | undefined
     if (!r) throw new DomainError('not_found', 'Conta a receber não encontrada')
@@ -102,6 +110,7 @@ export function receivePayment(ctx: Ctx, raw: unknown) {
 export function registerExpense(ctx: Ctx, raw: unknown): string {
   const input = expenseInput.parse(raw)
   return ctx.db.transaction(() => {
+    requireOpenCash(ctx) // regra: nada de venda, serviço ou dinheiro com o caixa fechado
     const cat = ctx.db.prepare(`SELECT kind FROM financial_categories WHERE id=?`).get(input.categoryId) as { kind: string } | undefined
     if (!cat) throw new DomainError('not_found', 'Categoria não encontrada')
     if (cat.kind === 'receita' || cat.kind === 'neutra' || cat.kind === 'aporte')
@@ -129,6 +138,7 @@ export function transferBetweenAccounts(ctx: Ctx, raw: unknown) {
   const input = transferInput.parse(raw)
   return ctx.db.transaction(() => {
     if (input.fromAccountId === input.toAccountId) throw new DomainError('same_account', 'Escolha contas diferentes')
+    if (input.fromAccountId === ACCOUNT.cash || input.toAccountId === ACCOUNT.cash) requireOpenCash(ctx) // mexe na gaveta
     const acc = (id: string) => ctx.db.prepare(`SELECT id,name FROM financial_accounts WHERE id=? AND active=1`).get(id) as { id: string; name: string } | undefined
     const from = acc(input.fromAccountId), to = acc(input.toAccountId)
     if (!from || !to) throw new DomainError('not_found', 'Conta não encontrada')

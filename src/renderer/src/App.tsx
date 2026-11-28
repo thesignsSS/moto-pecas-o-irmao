@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
-import { Wrench, ScanBarcode, PackagePlus, Wallet, Boxes, Calculator, BarChart3, Settings as Cog, Home, Package, AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { Wrench, ScanBarcode, PackagePlus, Wallet, Boxes, Calculator, BarChart3, Settings as Cog, Home, Package, AlertTriangle, CheckCircle2, Lock } from 'lucide-react'
 import { AppProvider, useApp, type Page } from './lib/app-context'
-import { Select, Notice } from './components/ui'
+import { Select, Button } from './components/ui'
 import { cn } from './lib/utils'
 import { HomePage } from './pages/Home'
 import { PdvPage } from './pages/Pdv'
@@ -32,6 +32,19 @@ const NAV: Array<{ title: string; items: NavItem[] }> = [
 ]
 // Telas onde vender/receber com o caixa fechado deixa o dinheiro fora da conferência
 const CASH_PAGES: Page[] = ['pdv', 'servicos', 'entrada']
+
+const GATE_TEXT: Partial<Record<Page, string>> = { pdv: 'vender', servicos: 'registrar serviços', entrada: 'dar entrada em peças' }
+/** Com o caixa fechado, as telas de dinheiro não abrem: evita preencher tudo e só descobrir no fim. */
+function CashClosedGate({ page, onOpen }: { page: Page; onOpen: () => void }) {
+  return (
+    <div className="max-w-xl mx-auto mt-16 bg-white rounded-xl border-2 border-amber-400 p-8 text-center space-y-4">
+      <Lock size={48} className="mx-auto text-amber-600" aria-hidden />
+      <h1 className="text-3xl font-bold">O caixa está fechado</h1>
+      <p className="text-lg text-cinza">Para {GATE_TEXT[page] ?? 'continuar'}, abra o caixa primeiro. Assim todo o dinheiro do dia entra na conferência.</p>
+      <Button variant="ok" className="w-full !min-h-[64px] text-xl" autoFocus onClick={onOpen}><Calculator size={24} aria-hidden />Abrir o caixa agora</Button>
+    </div>
+  )
+}
 
 function Shell() {
   const { page, go: goRaw, people, person, setPersonId, info, cashOpen, toasts } = useApp()
@@ -85,17 +98,15 @@ function Shell() {
           ))}
         </nav>
         <main className="flex-1 overflow-auto p-6">
-          {cashOpen === false && CASH_PAGES.includes(page) && (
-            <div className="mb-4"><Notice tone="warn"><AlertTriangle className="inline mr-2" size={20} />O caixa está fechado. Você pode vender, mas os valores só entram na contagem quando o caixa estiver aberto.{' '}
-              <button className="underline" onClick={() => go('caixa')}>Abrir caixa</button></Notice></div>
-          )}
           {page === 'home' && <HomePage />}
+          {cashOpen === false && CASH_PAGES.includes(page) ? <CashClosedGate page={page} onOpen={() => go('caixa')} /> : (<>
           {page === 'pdv' && <PdvPage key={tick} />}
-          {page === 'produtos' && <ProductsPage />}
           {page === 'entrada' && <PurchasePage />}
+          {page === 'servicos' && <ServicesPage />}
+          </>)}
+          {page === 'produtos' && <ProductsPage />}
           {page === 'estoque' && <StockPage />}
           {page === 'caixa' && <CashPage />}
-          {page === 'servicos' && <ServicesPage />}
           {page === 'relatorios' && <ReportsPage />}
           {page === 'ajustes' && <SettingsPage />}
         </main>

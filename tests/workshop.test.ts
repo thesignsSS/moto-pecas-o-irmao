@@ -138,7 +138,6 @@ describe('ordens de serviço', () => {
 
   it('não cancela serviço cujo repasse já foi pago', () => {
     const { ctx, mech } = setup()
-    openCash(ctx, { personId: OWNER, openingCents: 0 }) // repasse em dinheiro exige caixa aberto
     const { orderId } = w.openOrder(ctx, { personId: OWNER, mechanicId: mech, description: 'Serviço x', laborCents: 5000 })
     w.completeOrder(ctx, { orderId, personId: OWNER })
     w.payOrder(ctx, { orderId, personId: OWNER, payments: [{ method: 'dinheiro', amountCents: 5000 }] })
@@ -177,7 +176,7 @@ describe('ordens de serviço', () => {
   })
 
   it('painel do dia conta serviços em andamento', () => {
-    const { ctx, mech } = setup(); openCash(ctx, { personId: OWNER, openingCents: 0 })
+    const { ctx, mech } = setup()
     w.openOrder(ctx, { personId: OWNER, mechanicId: mech, description: 'Serviço x', laborCents: 1000 })
     expect(dashboardToday(ctx).servicesInProgress).toBe(1)
   })
@@ -198,13 +197,11 @@ describe('correções da revisão', () => {
     expect(w.listOrders(ctx)).toHaveLength(300)
   })
 
-  it('repasse em dinheiro exige caixa aberto e dinheiro suficiente; PIX não exige', () => {
+  it('repasse em dinheiro exige dinheiro suficiente na gaveta; PIX não exige', () => {
     const { ctx, mech } = setup()
     const { orderId } = w.openOrder(ctx, { personId: OWNER, mechanicId: mech, description: 'Serviço x', laborCents: 10000 })
     w.completeOrder(ctx, { orderId, personId: OWNER })
     w.payOrder(ctx, { orderId, personId: OWNER, payments: [{ method: 'pix', amountCents: 10000 }] })
-    expect(() => w.settleMechanic(ctx, { mechanicId: mech, personId: OWNER, method: 'dinheiro' })).toThrow(/Abra o caixa/)
-    openCash(ctx, { personId: OWNER, openingCents: 1000 })
     expect(() => w.settleMechanic(ctx, { mechanicId: mech, personId: OWNER, method: 'dinheiro' })).toThrow(/maior que o dinheiro/)
     expect(w.settleMechanic(ctx, { mechanicId: mech, personId: OWNER, method: 'pix' }).totalCents).toBe(4000)
   })
