@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { DatabaseBackup, ShieldCheck, FolderOpen, Download, RotateCcw } from 'lucide-react'
+import { DatabaseBackup, ShieldCheck, FolderOpen, Download, RotateCcw, Settings as Cog } from 'lucide-react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Field, Input, Notice, Select, Stat, Table, Tabs } from '../components/ui'
+import { Button, Field, Input, Notice, Select, Stat, Table, Tabs, PageHeader } from '../components/ui'
 import { formatDateTimeBR } from '@shared/money'
 import { cn } from '../lib/utils'
 
@@ -94,7 +94,7 @@ export function SettingsPage() {
   const tabs = [['backup', 'Backup e segurança'], ['audit', 'Histórico de ações'], ['prefs', 'Preferências']] as const
   return (
     <div className="max-w-6xl space-y-4">
-      <h1 className="text-3xl font-bold">Ajustes</h1>
+      <PageHeader icon={Cog} title="Ajustes e backup" description="Cópias de segurança dos dados, histórico de ações e preferências." />
       <Tabs label="Ajustes" tabs={tabs} value={tab} onChange={setTab} />
       {tab === 'backup' && <BackupTab />}{tab === 'audit' && <AuditTab />}{tab === 'prefs' && <PrefsTab />}
     </div>

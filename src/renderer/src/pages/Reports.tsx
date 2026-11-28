@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Download } from 'lucide-react'
+import { Download, BarChart3 } from 'lucide-react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Field, Input, MoneyInput, Notice, Select, Stat, Table, Tabs } from '../components/ui'
+import { Button, Field, Input, MoneyInput, Notice, Select, Stat, Table, Tabs, PageHeader } from '../components/ui'
 import { formatBRL, formatDateBR, formatDateTimeBR } from '@shared/money'
 import { toCsv, type CsvColumn } from '@shared/csv'
 import { cn } from '../lib/utils'
@@ -218,7 +218,7 @@ export function ReportsPage() {
   void formatDateTimeBR
   return (
     <div className="max-w-6xl space-y-4">
-      <h1 className="text-3xl font-bold">Relatórios</h1>
+      <PageHeader icon={BarChart3} title="Relatórios" description="Quanto a oficina vendeu, gastou e lucrou. Tudo pode ir para o Excel." />
       <Tabs label="Relatórios" tabs={TABS} value={tab} onChange={setTab} />
       {tab === 'dre' && <DreTab />}{tab === '30' && <Last30Tab />}{tab === 'vendas' && <SalesTab />}{tab === 'produtos' && <ProductsTab />}
       {tab === 'mecanicos' && <MechanicsTab />}{tab === 'contas' && <AccountsTab />}{tab === 'div' && <DivergencesTab />}

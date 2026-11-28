@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Plus, Wrench } from 'lucide-react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Input, Field, MoneyInput, Notice, Select, Modal, Table, Stat, Tabs } from '../components/ui'
+import { Button, Input, Field, MoneyInput, Notice, Select, Modal, Table, Stat, Tabs, PageHeader } from '../components/ui'
 import { ProductPicker, type ProductRow } from '../components/ProductPicker'
 import { formatBRL, formatDateTimeBR } from '@shared/money'
 
@@ -283,8 +283,8 @@ export function ServicesPage() {
   const tabs = [['os', 'Ordens de serviço'], ['mec', 'Mecânicos e repasses'], ['cat', 'Serviços do dia a dia']] as const
   return (
     <div className="max-w-6xl space-y-4">
-      <div className="flex items-center gap-4"><h1 className="text-3xl font-bold flex items-center gap-3"><Wrench size={30} aria-hidden />Serviços</h1>
-        <Button variant="primary" className="ml-auto !min-h-[60px] text-xl" disabled={!person || !usable.length} onClick={() => setCreating(true)}><Plus size={24} />Novo serviço</Button></div>
+      <PageHeader icon={Wrench} title="Serviços" description="Ordens de serviço da oficina, mecânicos e o repasse de cada um."
+        actions={<Button variant="primary" className="!min-h-[60px] text-xl" disabled={!person || !usable.length} onClick={() => setCreating(true)}><Plus size={24} aria-hidden />Novo serviço</Button>} />
       <Tabs label="Áreas da oficina" tabs={tabs} value={tab} onChange={setTab} />
       {tab === 'os' && (<>
         <div className="flex gap-2 items-center"><span className="font-semibold">Mostrar:</span>

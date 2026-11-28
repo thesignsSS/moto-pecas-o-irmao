@@ -1,11 +1,14 @@
+import { Calculator, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Input, Field, Modal, MoneyInput, Notice, Select, Stat, Table } from '../components/ui'
+import { Button, Input, Field, Modal, MoneyInput, Notice, Select, Stat, Table, PageHeader, Tabs, Card } from '../components/ui'
 import { formatBRL, formatDateTimeBR, formatDateBR } from '@shared/money'
 
 type Summary = { session: { id: string; opened_at: string }; openingCents: number; expectedCashCents: number; pixCents: number; cardCents: number; suppliesCents: number; withdrawalsCents: number }
 type Tab = 'caixa' | 'receber' | 'pagar' | 'historico'
+
+const CASH_TABS = [['caixa', 'Caixa de hoje'], ['receber', 'A receber (fiado)'], ['pagar', 'A pagar'], ['historico', 'Fechamentos anteriores']] as const
 
 export function CashPage() {
   const { run, person, refreshCash, cashOpen } = useApp()
@@ -16,22 +19,31 @@ export function CashPage() {
   useEffect(() => { const h = () => setModal('expense'); window.addEventListener('mpoi:expense', h); return () => window.removeEventListener('mpoi:expense', h) }, [])
   return (
     <div className="space-y-4 max-w-5xl">
-      <div className="flex items-center gap-3"><h1 className="text-3xl font-bold mr-4">Caixa</h1>
-        {(['caixa', 'receber', 'pagar', 'historico'] as Tab[]).map((t) => <Button key={t} variant={tab === t ? 'dark' : 'ghost'} onClick={() => setTab(t)}>{{ caixa: 'Caixa de hoje', receber: 'A receber (fiado)', pagar: 'A pagar', historico: 'Fechamentos' }[t]}</Button>)}
-        <Button variant="primary" className="ml-auto" onClick={() => setModal('expense')}>Registrar despesa (F5)</Button></div>
+      <PageHeader icon={Calculator} title="Caixa" description="Abrir e fechar o caixa, colocar ou tirar dinheiro, despesas e contas."
+        actions={s ? <Button variant="primary" onClick={() => setModal('expense')}><Wallet size={20} aria-hidden />Registrar despesa (F5)</Button> : undefined} />
+      <Tabs label="Caixa" tabs={CASH_TABS} value={tab} onChange={setTab} />
       {tab === 'caixa' && (!s ? (
-        <div className="space-y-3"><Notice tone="warn">Não há caixa aberto. Você ainda pode vender, mas abra o caixa para controlar o dinheiro.</Notice>
-          <Button variant="ok" className="!min-h-[70px] text-xl" onClick={() => setModal('open')}>Abrir caixa</Button></div>
+        <Card className="max-w-xl border-2 !border-amber-400">
+          <h2 className="text-2xl font-bold">O caixa está fechado</h2>
+          <p className="text-lg text-cinza mt-1 mb-4">Abra o caixa para começar o dia. Sem ele não dá para vender, registrar serviços nem lançar despesas.</p>
+          <Button variant="ok" className="w-full !min-h-[70px] text-xl" autoFocus onClick={() => setModal('open')}>Abrir caixa</Button>
+        </Card>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-3">
-            <Stat label="Dinheiro esperado na gaveta" value={formatBRL(s.expectedCashCents)} tone="ok" />
-            <Stat label="PIX recebido (não entra na gaveta)" value={formatBRL(s.pixCents)} /><Stat label="Cartão (não entra na gaveta)" value={formatBRL(s.cardCents)} />
-            <Stat label="Saldo inicial" value={formatBRL(s.openingCents)} /><Stat label="Suprimentos" value={formatBRL(s.suppliesCents)} /><Stat label="Sangrias" value={formatBRL(s.withdrawalsCents)} />
+          <div className="grid grid-cols-3 gap-3 items-stretch">
+            <Stat featured label="Dinheiro que deve ter na gaveta" value={formatBRL(s.expectedCashCents)} tone="ok" />
+            <Stat label="PIX recebido hoje (vai para o banco)" value={formatBRL(s.pixCents)} />
+            <Stat label="Cartão hoje (vai para o banco)" value={formatBRL(s.cardCents)} />
           </div>
-          <p className="text-cinza">Aberto em {formatDateTimeBR(s.session.opened_at)}.</p>
-          <div className="flex gap-3"><Button variant="ghost" onClick={() => setModal('supply')}>Suprimento (colocar dinheiro)</Button><Button variant="ghost" onClick={() => setModal('withdraw')}>Sangria (tirar dinheiro)</Button>
-            <Button variant="primary" className="ml-auto" onClick={() => setModal('close')}>Fechar caixa</Button></div>
+          <Card title="Como chegou nesse valor" aside={<span className="text-cinza">Aberto em {formatDateTimeBR(s.session.opened_at)}</span>}>
+            <dl className="grid grid-cols-3 gap-4 text-lg">
+              <div><dt className="text-cinza">Saldo inicial</dt><dd className="font-bold text-2xl tabular-nums">{formatBRL(s.openingCents)}</dd></div>
+              <div><dt className="text-cinza">Colocado (suprimentos)</dt><dd className="font-bold text-2xl tabular-nums">+ {formatBRL(s.suppliesCents)}</dd></div>
+              <div><dt className="text-cinza">Retirado (sangrias)</dt><dd className="font-bold text-2xl tabular-nums">− {formatBRL(s.withdrawalsCents)}</dd></div>
+            </dl>
+          </Card>
+          <div className="flex flex-wrap gap-3"><Button variant="ghost" onClick={() => setModal('supply')}>Colocar dinheiro (suprimento)</Button><Button variant="ghost" onClick={() => setModal('withdraw')}>Tirar dinheiro (sangria)</Button>
+            <Button variant="primary" className="ml-auto !min-h-[60px] text-xl" onClick={() => setModal('close')}>Fechar caixa</Button></div>
         </>
       ))}
       {tab === 'receber' && <Receivables />}

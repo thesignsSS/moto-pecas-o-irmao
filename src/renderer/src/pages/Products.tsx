@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, Upload, Barcode, Pencil, Printer } from 'lucide-react'
+import { Plus, Upload, Barcode, Pencil, Printer, Package } from 'lucide-react'
 import { LabelModal } from '../components/LabelModal'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Input, Field, Modal, MoneyInput, Notice, Table } from '../components/ui'
+import { Button, Input, Field, Modal, MoneyInput, Notice, Table, PageHeader } from '../components/ui'
 import type { ProductRow } from '../components/ProductPicker'
 import { formatBRL } from '@shared/money'
 
@@ -15,13 +15,13 @@ export function ProductsPage() {
   useEffect(() => { const t = setTimeout(load, 150); return () => clearTimeout(t) }, [load])
   return (
     <div className="space-y-4">
-      <div className="flex gap-3 items-center">
-        <h1 className="text-3xl font-bold mr-4">Produtos</h1>
-        <Input className="max-w-md" placeholder="Buscar por nome, código ou código de barras" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Button variant="primary" className="ml-auto" onClick={() => setEdit('new')}><Plus size={20} />Novo produto</Button>
-        <Button variant="ghost" onClick={() => setLabels([])}><Printer size={20} />Etiquetas</Button>
-        <Button variant="ghost" onClick={() => setCsv(true)}><Upload size={20} />Importar CSV</Button>
-      </div>
+      <PageHeader icon={Package} title="Produtos" description="Cadastro das peças: nome, preço, código de barras e etiquetas."
+        actions={<>
+          <Button variant="ghost" onClick={() => setCsv(true)}><Upload size={20} aria-hidden />Importar planilha</Button>
+          <Button variant="ghost" onClick={() => setLabels([])}><Printer size={20} aria-hidden />Etiquetas</Button>
+          <Button variant="primary" onClick={() => setEdit('new')}><Plus size={20} aria-hidden />Novo produto</Button>
+        </>} />
+      <Input className="!min-h-[56px] text-xl" placeholder="Buscar por nome, código ou código de barras" aria-label="Buscar produto" value={q} onChange={(e) => setQ(e.target.value)} />
       <Table head={['Produto', 'Código', 'Código de barras', 'Preço', 'Custo médio', 'Estoque', '']}>
         {rows.map((p) => (
           <tr key={p.id} className={p.active ? '' : 'opacity-50'}>

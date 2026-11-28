@@ -15,7 +15,7 @@ test('abre caixa, vende por código de barras em dinheiro e vê troco', async ()
   await win.getByRole('button', { name: 'Abrir caixa' }).click()
   await win.getByPlaceholder('0,00').fill('100')
   await win.getByRole('button', { name: 'Abrir caixa' }).last().click()
-  await expect(win.getByText('Dinheiro esperado na gaveta')).toBeVisible()
+  await expect(win.getByText('Dinheiro que deve ter na gaveta')).toBeVisible()
 
   // venda: F2, ler código (leitor = digita + Enter)
   await win.keyboard.press('F2')

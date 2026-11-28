@@ -2,6 +2,7 @@ import { test, expect, _electron as electron } from '@playwright/test'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { openCash } from './open-cash'
 
 // Notebook simples da oficina: 1366x768. Nenhuma tela pode estourar na horizontal nem esconder o botão principal.
 test('todas as telas cabem em 1366x768 sem rolagem horizontal', async () => {
@@ -11,6 +12,7 @@ test('todas as telas cabem em 1366x768 sem rolagem horizontal', async () => {
   await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.unmaximize(); w.setContentSize(1366, 768) })
   await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
   await expect.poll(() => win.evaluate(() => window.innerWidth)).toBe(1366)
+  await openCash(win) // com caixa fechado as telas de venda mostram só o aviso
   const pages = ['Início', 'Nova venda', 'Serviços', 'Entrada de peças', 'Produtos', 'Estoque', 'Caixa', 'Relatórios', 'Ajustes e backup']
   const overflow: string[] = []
   for (const name of pages) {

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ClipboardCheck } from 'lucide-react'
+import { ClipboardCheck, Boxes } from 'lucide-react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Input, Field, Modal, Notice, Select, Stat, Table } from '../components/ui'
+import { Button, Input, Field, Modal, Notice, Select, Stat, Table, PageHeader } from '../components/ui'
 import type { ProductRow } from '../components/ProductPicker'
 import { formatBRL, formatDateTimeBR } from '@shared/money'
 
@@ -24,9 +24,9 @@ export function StockPage() {
   useEffect(() => { const t = setTimeout(load, 150); return () => clearTimeout(t) }, [load])
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3"><h1 className="text-3xl font-bold mr-4">Estoque</h1>
-        <Input className="max-w-md" placeholder="Buscar peça" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Button variant="dark" className="ml-auto" onClick={() => setCount(true)}><ClipboardCheck size={20} />Conferência física</Button></div>
+      <PageHeader icon={Boxes} title="Estoque" description="Quanto tem de cada peça, histórico de entradas e saídas, ajustes e conferência."
+        actions={<Button variant="dark" onClick={() => setCount(true)}><ClipboardCheck size={20} aria-hidden />Conferência física</Button>} />
+      <Input className="!min-h-[56px] text-xl" placeholder="Buscar peça" aria-label="Buscar peça" value={q} onChange={(e) => setQ(e.target.value)} />
       {sum && <div className="grid grid-cols-3 gap-3">
         <Stat label="Valor do estoque (a custo)" value={formatBRL(sum.costValueCents)} /><Stat label="Valor potencial de venda" value={formatBRL(sum.saleValueCents)} />
         <Stat label="Produtos com estoque baixo" value={String(sum.lowStockCount)} tone={sum.lowStockCount ? 'bad' : 'ok'} /></div>}
