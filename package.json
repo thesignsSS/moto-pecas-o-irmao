@@ -1,7 +1,7 @@
 {
   "name": "moto-pecas-o-irmao",
   "productName": "Moto Peças O Irmão",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sistema de gestão da oficina e loja de peças Moto Peças O Irmão",
   "main": "./out/main/index.js",
   "author": "Moto Peças O Irmão",
