@@ -3,6 +3,11 @@
 ## Para o usuário final
 A landing page (`site/`, publicada no GitHub Pages) tem os botões de download para Windows e Mac e o passo a passo, inclusive os avisos de "editor desconhecido". Os instaladores **não são assinados**: não há certificado de código nem conta de desenvolvedor Apple.
 
+## Estado atual da publicação (28/11/2026)
+- Repositório público: https://github.com/thesignsSS/moto-pecas-o-irmao · página: https://thesignsss.github.io/moto-pecas-o-irmao/ · Release `v0.1.0` com os 3 instaladores (enviados manualmente com `gh release create`).
+- A página é servida pela branch `gh-pages` (cópia da pasta `site/`). Para atualizar: copie `site/` para a branch `gh-pages` e faça push.
+- Os workflows em `.github/workflows/` (ci, release, pages) estão no disco mas **não foram enviados**: o token do `gh` não tem o escopo `workflow`. Para liberar: `gh auth refresh -h github.com -u thesignssoftwaresolution-hash -s workflow`, depois `git add .github && git commit && git push`. Com eles, trocar a origem do Pages para "GitHub Actions".
+
 ## Como os instaladores são gerados
 O SQLite (`better-sqlite3`) traz binários prontos para Windows, macOS e Linux, então **não há compilação nativa** e tudo pode ser empacotado de qualquer sistema:
 ```
