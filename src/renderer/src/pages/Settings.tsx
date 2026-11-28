@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { DatabaseBackup, ShieldCheck, FolderOpen, Download, RotateCcw } from 'lucide-react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Field, Input, Notice, Select, Stat, Table } from '../components/ui'
+import { Button, Field, Input, Notice, Select, Stat, Table, Tabs } from '../components/ui'
 import { formatDateTimeBR } from '@shared/money'
 import { cn } from '../lib/utils'
 
@@ -95,7 +95,7 @@ export function SettingsPage() {
   return (
     <div className="max-w-6xl space-y-4">
       <h1 className="text-3xl font-bold">Ajustes</h1>
-      <div className="flex gap-2" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn('px-5 min-h-[48px] rounded-lg font-semibold', tab === k ? 'bg-grafite text-white' : 'bg-white border-2 border-grafite/20')}>{l}</button>)}</div>
+      <Tabs label="Ajustes" tabs={tabs} value={tab} onChange={setTab} />
       {tab === 'backup' && <BackupTab />}{tab === 'audit' && <AuditTab />}{tab === 'prefs' && <PrefsTab />}
     </div>
   )

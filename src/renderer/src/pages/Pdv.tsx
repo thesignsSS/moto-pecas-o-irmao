@@ -86,9 +86,9 @@ export function PdvPage() {
       </div>
       <aside className="flex flex-col gap-3">
         <div className="bg-grafite text-white rounded-xl p-5">
-          <div className="text-sm text-cinza">TOTAL</div>
+          <div className="text-sm text-white/70">TOTAL</div>
           <div className="text-5xl font-bold">{formatBRL(total)}</div>
-          <div className="text-sm text-cinza mt-1">{lines.reduce((s, l) => s + l.qty, 0)} item(ns)</div>
+          <div className="text-sm text-white/70 mt-1">{lines.reduce((s, l) => s + l.qty, 0)} item(ns)</div>
         </div>
         <Button variant="ok" className="!min-h-[80px] text-2xl" disabled={!lines.length} onClick={() => setPaying(true)}>RECEBER (F10)</Button>
         <Button variant="ghost" disabled={!lines.length} onClick={clear}>Cancelar venda</Button>

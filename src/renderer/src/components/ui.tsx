@@ -94,3 +94,22 @@ export function Table({ head, children }: { head: string[]; children: React.Reac
     </table>
   )
 }
+
+/** Abas grandes. Setas ←/→ trocam de aba (padrão ARIA de tabs). */
+export function Tabs<K extends string>({ tabs, value, onChange, label }: { tabs: ReadonlyArray<readonly [K, string]>; value: K; onChange: (k: K) => void; label: string }) {
+  const move = (dir: 1 | -1) => {
+    const i = tabs.findIndex(([k]) => k === value)
+    const next = tabs[(i + dir + tabs.length) % tabs.length][0]
+    onChange(next)
+    requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus())
+  }
+  return (
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-2 border-b-2 border-grafite/10 pb-3"
+      onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); move(1) } if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) } }}>
+      {tabs.map(([k, l]) => (
+        <button key={k} id={`tab-${k}`} role="tab" aria-selected={value === k} tabIndex={value === k ? 0 : -1} onClick={() => onChange(k)}
+          className={cn('px-5 min-h-[52px] rounded-lg font-semibold text-lg', value === k ? 'bg-grafite text-white' : 'bg-white text-grafite border-2 border-grafite/20 hover:bg-gelo')}>{l}</button>
+      ))}
+    </div>
+  )
+}

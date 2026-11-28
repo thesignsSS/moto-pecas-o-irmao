@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Plus, Wrench } from 'lucide-react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Input, Field, MoneyInput, Notice, Select, Modal, Table, Stat } from '../components/ui'
+import { Button, Input, Field, MoneyInput, Notice, Select, Modal, Table, Stat, Tabs } from '../components/ui'
 import { ProductPicker, type ProductRow } from '../components/ProductPicker'
 import { formatBRL, formatDateTimeBR } from '@shared/money'
 
@@ -157,6 +157,7 @@ function NewOrderModal({ mechanics, onClose, onDone }: { mechanics: Mechanic[]; 
   const [catalogId, setCatalogId] = useState(''); const [vehicle, setVehicle] = useState(''); const [plate, setPlate] = useState('')
   const [custQ, setCustQ] = useState(''); const [custs, setCusts] = useState<Array<{ id: string; name: string }>>([]); const [cust, setCust] = useState<{ id: string; name: string } | null>(null)
   const [done, setDone] = useState(false); const [parts, setParts] = useState<Array<{ p: ProductRow; qty: number }>>([]); const [pays, setPays] = useState<Array<{ method: Method; amountCents: number }>>([]); const [receive, setReceive] = useState(true)
+  useEffect(() => { if (!mech && mechanics[0]) setMech(mechanics[0].id) }, [mechanics, mech]) // aberto pela tela inicial antes da lista carregar
   useEffect(() => { void call<typeof catalog>('catalog:list').then((c) => setCatalog(c.filter((x) => x.active))) }, [])
   useEffect(() => { if (custQ.trim().length < 2) { setCusts([]); return } const t = setTimeout(() => void call<typeof custs>('customers:search', { query: custQ }).then(setCusts), 150); return () => clearTimeout(t) }, [custQ])
   const partsTotal = parts.reduce((s, x) => s + x.qty * x.p.price_cents, 0); const total = labor + partsTotal
@@ -279,22 +280,22 @@ export function ServicesPage() {
   useEffect(loadOrders, [loadOrders]); useEffect(loadMech, [loadMech])
   useEffect(() => { const h = () => setCreating(true); window.addEventListener('mpoi:new-service', h); return () => window.removeEventListener('mpoi:new-service', h) }, [])
   const usable = mechanics.filter((m) => m.model || m.role === 'proprietario')
-  const tabs = [['os', 'Serviços'], ['mec', 'Mecânicos e repasses'], ['cat', 'Serviços do dia a dia']] as const
+  const tabs = [['os', 'Ordens de serviço'], ['mec', 'Mecânicos e repasses'], ['cat', 'Serviços do dia a dia']] as const
   return (
     <div className="max-w-6xl space-y-4">
-      <div className="flex items-center gap-4"><h1 className="text-3xl font-bold flex items-center gap-3"><Wrench size={30} />Oficina</h1>
+      <div className="flex items-center gap-4"><h1 className="text-3xl font-bold flex items-center gap-3"><Wrench size={30} aria-hidden />Serviços</h1>
         <Button variant="primary" className="ml-auto !min-h-[60px] text-xl" disabled={!person || !usable.length} onClick={() => setCreating(true)}><Plus size={24} />Novo serviço</Button></div>
-      <div className="flex gap-2" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-5 min-h-[48px] rounded-lg font-semibold ${tab === k ? 'bg-grafite text-white' : 'bg-white border-2 border-grafite/20'}`}>{l}</button>)}</div>
+      <Tabs label="Áreas da oficina" tabs={tabs} value={tab} onChange={setTab} />
       {tab === 'os' && (<>
         <div className="flex gap-2 items-center"><span className="font-semibold">Mostrar:</span>
-          <Select className="!w-60" value={status} onChange={(e) => setStatus(e.target.value)}><option value="abertas">Pendentes (em aberto ou a receber)</option><option value="concluida">Concluídos</option><option value="cancelada">Cancelados</option><option value="">Todos</option></Select></div>
+          <Select className="!w-[26rem]" value={status} onChange={(e) => setStatus(e.target.value)}><option value="abertas">Pendentes (em aberto ou a receber)</option><option value="concluida">Concluídos</option><option value="cancelada">Cancelados</option><option value="">Todos</option></Select></div>
         <Table head={['Nº', 'Serviço', 'Mecânico / Cliente', 'Situação', 'Total', 'Pagamento']}>
           {rows.map((r) => { const total = r.labor_cents + (r.status === 'concluida' ? r.parts_cents : r.parts_estimate_cents); return (
             <tr key={r.id} className="cursor-pointer hover:bg-gelo" onClick={() => setOpenId(r.id)}>
               <td className="font-bold">{r.number}</td><td>{r.description}<div className="text-sm text-cinza">{[r.vehicle, r.plate].filter(Boolean).join(' · ')}</div></td>
               <td>{r.mechanic_name}<div className="text-sm text-cinza">{r.customer_name ?? '—'}</div></td><td className="font-semibold">{STATUS[r.status]}</td><td className="font-bold">{formatBRL(total)}</td>
               <td>{r.status !== 'concluida' ? '—' : r.covered_cents >= total ? <span className="text-ok font-semibold">Pago</span> : r.covered_cents > 0 ? <span className="text-amber-700 font-semibold">Parcial</span> : <span className="text-vermelho font-semibold">Pendente</span>}</td></tr>) })}
-          {!rows.length && <tr><td colSpan={6} className="text-center text-cinza py-6">Nenhum serviço nesta lista.</td></tr>}
+          {!rows.length && <tr><td colSpan={6} className="text-center text-cinza py-6">Nenhum serviço nesta lista. Para começar, clique em “Novo serviço”.</td></tr>}
         </Table></>)}
       {tab === 'mec' && <MechanicsTab mechanics={mechanics} reload={loadMech} />}
       {tab === 'cat' && <CatalogTab />}

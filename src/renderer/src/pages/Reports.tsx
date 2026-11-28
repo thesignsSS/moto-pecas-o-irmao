@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import { call } from '../lib/api'
 import { useApp } from '../lib/app-context'
-import { Button, Field, Input, MoneyInput, Notice, Select, Stat, Table } from '../components/ui'
+import { Button, Field, Input, MoneyInput, Notice, Select, Stat, Table, Tabs } from '../components/ui'
 import { formatBRL, formatDateBR, formatDateTimeBR } from '@shared/money'
 import { toCsv, type CsvColumn } from '@shared/csv'
 import { cn } from '../lib/utils'
@@ -212,14 +212,14 @@ function AccountsTab() {
   )
 }
 
-const TABS = [['dre', 'Resultado'], ['30', 'Últimos 30 dias'], ['vendas', 'Vendas'], ['produtos', 'Produtos'], ['mecanicos', 'Mecânicos'], ['contas', 'Contas e transferências'], ['div', 'Diferenças e cancelamentos']] as const
+const TABS = [['dre', 'Resultado'], ['30', 'Últimos 30 dias'], ['vendas', 'Vendas'], ['produtos', 'Produtos'], ['mecanicos', 'Mecânicos'], ['contas', 'Contas e extrato'], ['div', 'Cancelamentos e diferenças']] as const
 export function ReportsPage() {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('dre')
   void formatDateTimeBR
   return (
     <div className="max-w-6xl space-y-4">
       <h1 className="text-3xl font-bold">Relatórios</h1>
-      <div className="flex gap-2 flex-wrap" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn('px-4 min-h-[48px] rounded-lg font-semibold', tab === k ? 'bg-grafite text-white' : 'bg-white border-2 border-grafite/20')}>{l}</button>)}</div>
+      <Tabs label="Relatórios" tabs={TABS} value={tab} onChange={setTab} />
       {tab === 'dre' && <DreTab />}{tab === '30' && <Last30Tab />}{tab === 'vendas' && <SalesTab />}{tab === 'produtos' && <ProductsTab />}
       {tab === 'mecanicos' && <MechanicsTab />}{tab === 'contas' && <AccountsTab />}{tab === 'div' && <DivergencesTab />}
     </div>

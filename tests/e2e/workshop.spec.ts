@@ -9,7 +9,7 @@ test('oficina: cadastra mecânico, registra serviço feito e paga o repasse', as
   const win = await app.firstWindow()
   await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
   await win.keyboard.press('F3')
-  await expect(win.getByRole('heading', { name: /Oficina/ })).toBeVisible()
+  await expect(win.getByRole('heading', { name: 'Serviços' })).toBeVisible()
 
   await win.getByRole('tab', { name: 'Mecânicos e repasses' }).click()
   await win.getByRole('button', { name: /Novo mecânico/ }).click()
@@ -17,7 +17,7 @@ test('oficina: cadastra mecânico, registra serviço feito e paga o repasse', as
   await win.getByRole('button', { name: 'Salvar' }).click()
   await expect(win.getByText('Recebe 40% da mão de obra')).toBeVisible()
 
-  await win.getByRole('tab', { name: 'Serviços', exact: true }).click()
+  await win.getByRole('tab', { name: 'Ordens de serviço' }).click()
   await win.getByRole('button', { name: /Novo serviço/ }).click()
   await win.getByLabel('O que será feito').fill('Revisão completa')
   await win.getByLabel('Mecânico').selectOption({ label: 'João Mecânico' })
@@ -35,7 +35,7 @@ test('oficina: cadastra mecânico, registra serviço feito e paga o repasse', as
   await expect(win.getByRole('button', { name: 'Pagar repasse' }).nth(1)).toBeDisabled()
 
   // cliente paga em dinheiro → repasse libera
-  await win.getByRole('tab', { name: 'Serviços', exact: true }).click()
+  await win.getByRole('tab', { name: 'Ordens de serviço' }).click()
   await win.getByText('Revisão completa').click()
   await win.getByRole('button', { name: 'Receber pagamento' }).click()
   await win.getByRole('button', { name: 'Confirmar recebimento' }).click()

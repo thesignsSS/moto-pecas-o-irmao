@@ -60,6 +60,11 @@ test('etiquetas: gera PDF com código de barras e dá código interno a peça se
 
 test('histórico de ações e preferências abrem; clicar em Nova venda reinicia a venda', async () => {
   const { app, win } = await launch()
+  // tela inicial: o botão grande "Novo serviço" já abre o formulário com o mecânico escolhido
+  await win.getByRole('main').getByRole('button', { name: /Novo serviço/ }).click()
+  await expect(win.getByRole('dialog', { name: 'Novo serviço' })).toBeVisible()
+  await expect(win.getByLabel('Mecânico')).toHaveValue('person_owner')
+  await win.getByRole('button', { name: 'Cancelar' }).click()
   await win.getByRole('button', { name: /Ajustes e backup/ }).click()
   await win.getByRole('tab', { name: 'Histórico de ações' }).click()
   await expect(win.getByText('Não há senha')).toBeVisible()
