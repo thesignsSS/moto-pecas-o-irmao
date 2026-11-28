@@ -1,0 +1,96 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import { cn } from '../lib/utils'
+import { formatBRL, parseBRL } from '@shared/money'
+
+type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'dark' | 'ok' | 'ghost' | 'danger' }
+export function Button({ variant = 'dark', className, ...p }: BtnProps) {
+  const v = {
+    primary: 'bg-vermelho text-white hover:bg-red-800',
+    dark: 'bg-grafite text-white hover:bg-black',
+    ok: 'bg-ok text-white hover:bg-green-800',
+    danger: 'bg-white text-vermelho border-2 border-vermelho hover:bg-red-50',
+    ghost: 'bg-white text-grafite border-2 border-grafite/30 hover:bg-gelo'
+  }[variant]
+  return <button {...p} className={cn('min-h-[52px] px-5 rounded-lg font-semibold text-lg transition disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2', v, className)} />
+}
+
+export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => (
+  <input ref={ref} {...p} className={cn('w-full min-h-[52px] px-4 rounded-lg border-2 border-grafite/30 bg-white focus:border-vermelho', className)} />
+))
+Input.displayName = 'Input'
+
+export function Select({ className, ...p }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...p} className={cn('w-full min-h-[52px] px-3 rounded-lg border-2 border-grafite/30 bg-white', className)} />
+}
+
+export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <label className={cn('block', className)}>
+      <span className="block text-sm font-semibold mb-1 text-grafite">{label}</span>
+      {children}
+      {hint && <span className="block text-xs text-cinza mt-1">{hint}</span>}
+    </label>
+  )
+}
+
+/** Campo de valor em reais; entrega centavos inteiros. */
+export function MoneyInput({ value, onChange, onBlur, ...p }: { value: number; onChange: (c: number) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  const [text, setText] = useState(value ? (value / 100).toFixed(2).replace('.', ',') : '')
+  const last = useRef(value)
+  useEffect(() => {
+    if (value !== last.current) { last.current = value; setText(value ? (value / 100).toFixed(2).replace('.', ',') : '') }
+  }, [value])
+  return (
+    <Input
+      {...p} inputMode="decimal" value={text} placeholder="0,00"
+      onChange={(e) => { setText(e.target.value); const c = parseBRL(e.target.value); const v = c ?? 0; last.current = v; onChange(v) }}
+      onBlur={(e) => { setText(last.current ? (last.current / 100).toFixed(2).replace('.', ',') : ''); onBlur?.(e) }}
+    />
+  )
+}
+
+export function Modal({ title, onClose, children, wide, footer }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean; footer?: React.ReactNode }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
+    window.addEventListener('keydown', h, true)
+    return () => window.removeEventListener('keydown', h, true)
+  }, [onClose])
+  return (
+    <div className="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={cn('bg-gelo rounded-xl w-full max-h-[94vh] flex flex-col', wide ? 'max-w-5xl' : 'max-w-xl')}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-grafite/15">
+          <h2 className="text-2xl font-bold">{title}</h2>
+          <button onClick={onClose} aria-label="Fechar" className="p-2 rounded hover:bg-grafite/10"><X size={28} /></button>
+        </div>
+        <div className="p-6 overflow-auto flex-1">{children}</div>
+        {footer && <div className="px-6 py-4 border-t border-grafite/15 flex gap-3 justify-end">{footer}</div>}
+      </div>
+    </div>
+  )
+}
+
+export function Stat({ label, value, tone }: { label: string; value: string; tone?: 'ok' | 'bad' | 'warn' }) {
+  return (
+    <div className="bg-white rounded-lg p-4 border border-grafite/10">
+      <div className="text-sm text-cinza font-semibold">{label}</div>
+      <div className={cn('text-3xl font-bold mt-1', tone === 'ok' && 'text-ok', tone === 'bad' && 'text-vermelho', tone === 'warn' && 'text-amber-700')}>{value}</div>
+    </div>
+  )
+}
+
+export const Money = ({ cents, className }: { cents: number; className?: string }) => <span className={className}>{formatBRL(cents)}</span>
+
+export function Notice({ tone = 'warn', children }: { tone?: 'warn' | 'bad' | 'ok'; children: React.ReactNode }) {
+  const c = { warn: 'bg-amber-100 text-amber-900 border-amber-400', bad: 'bg-red-100 text-red-900 border-red-400', ok: 'bg-green-100 text-green-900 border-green-500' }[tone]
+  return <div className={cn('rounded-lg border-2 px-4 py-3 font-semibold', c)} role="status">{children}</div>
+}
+
+export function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
+  return (
+    <table className="w-full text-left bg-white rounded-lg overflow-hidden border border-grafite/10">
+      <thead className="bg-grafite text-white text-sm"><tr>{head.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+      <tbody className="[&>tr]:border-t [&>tr]:border-grafite/10 [&>tr>td]:px-3 [&>tr>td]:py-2">{children}</tbody>
+    </table>
+  )
+}

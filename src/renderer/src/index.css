@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-gelo text-grafite font-sans text-lg antialiased; }
+input, select, textarea { @apply text-lg; }
+:focus-visible { outline: 3px solid #B91C1C; outline-offset: 2px; }

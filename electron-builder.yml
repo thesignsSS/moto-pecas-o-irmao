@@ -1,0 +1,34 @@
+appId: br.com.motopecasoirmao.app
+# Nome do pacote em ASCII: com "ç/ã" no nome do executável o app empacotado no macOS fecha ao abrir (SIGTRAP no dyld).
+# O nome bonito aparece ao usuário via CFBundleDisplayName (mac) e shortcutName (Windows).
+productName: MotoPecasOIrmao
+npmRebuild: false   # better-sqlite3 já traz binários prontos para win32/darwin/linux (N-API): sem compilar, dá para gerar o instalador de qualquer sistema
+copyright: Moto Peças O Irmão
+directories: { output: dist, buildResources: build }
+files: [out/**, package.json, build/icon.png]
+asarUnpack: ['**/node_modules/better-sqlite3/**']
+# Nomes fixos: a landing page aponta para releases/latest/download/<nome>
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: build/icon.ico
+  artifactName: MotoPecasOIrmao-Windows-Setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Moto Peças O Irmão
+  uninstallDisplayName: Moto Peças O Irmão
+  deleteAppDataOnUninstall: false   # NUNCA apagar o banco ao desinstalar/atualizar
+mac:
+  target: [dmg]
+  icon: build/icon.png
+  category: public.app-category.business
+  hardenedRuntime: false            # com assinatura ad-hoc o runtime reforçado bloqueia as bibliotecas nativas (SQLite)
+  identity: '-'                     # assinatura ad-hoc (sem certificado Apple): obrigatória em Macs Apple Silicon; o macOS ainda mostra aviso na 1ª abertura
+  artifactName: MotoPecasOIrmao-Mac-${arch}.${ext}
+  extendInfo:
+    CFBundleDisplayName: Moto Peças O Irmão
+dmg:
+  title: Moto Peças O Irmão

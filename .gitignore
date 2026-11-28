@@ -1,0 +1,13 @@
+node_modules
+out
+dist
+test-results
+*.db
+*.db-wal
+*.db-shm
+
+# saídas dos testes e2e
+tests/e2e/*.png
+tests/e2e/*.pdf
+test-results/
+dist/
