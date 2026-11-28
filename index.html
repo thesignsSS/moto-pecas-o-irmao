@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moto Peças O Irmão — sistema para oficina e loja de peças</title>
+<meta name="description" content="Programa para Windows e Mac: venda com leitor de código de barras, estoque, ordens de serviço, caixa, relatórios e backup. Funciona sem internet.">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --grafite: #242424; --grafite-2: #2f2f2f; --vermelho: #b91c1c; --vermelho-esc: #991b1b;
+    --gelo: #f4f4f4; --cinza: #929292; --ok: #166534; --texto: #1c1c1c; --borda: #e2e2e2;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texto); background: var(--gelo); line-height: 1.55; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header.top { background: var(--grafite); color: #fff; }
+  header.top .wrap { display: flex; align-items: center; gap: 14px; height: 64px; }
+  header.top img { width: 38px; height: 38px; border-radius: 9px; }
+  header.top strong { letter-spacing: .04em; font-size: 1.05rem; }
+  header.top nav { margin-left: auto; display: flex; gap: 22px; font-size: .95rem; }
+  header.top nav a { text-decoration: none; color: #d8d8d8; }
+  header.top nav a:hover { color: #fff; }
+
+  .hero { background: linear-gradient(180deg, var(--grafite) 0%, var(--grafite-2) 100%); color: #fff; padding: 56px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .hero h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.08; margin: 0 0 16px; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: #ff6b6b; }
+  .hero p.lead { font-size: 1.15rem; color: #dcdcdc; margin: 0 0 26px; max-width: 34em; }
+  img { max-width: 100%; height: auto; }
+  .hero img.shot { width: 100%; border-radius: 12px; border: 1px solid #4a4a4a; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+
+  .dl { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+  .btn { display: inline-flex; flex-direction: column; justify-content: center; min-height: 64px; padding: 10px 22px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 1.1rem; background: var(--vermelho); color: #fff; border: 2px solid var(--vermelho); transition: background .15s; }
+  .btn small { font-weight: 500; font-size: .8rem; opacity: .9; }
+  .btn:hover { background: var(--vermelho-esc); border-color: var(--vermelho-esc); }
+  .btn.alt { background: transparent; border-color: #8a8a8a; color: #fff; }
+  .btn.alt:hover { background: rgba(255,255,255,.1); }
+  .btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .hero .note { margin-top: 14px; font-size: .9rem; color: #b8b8b8; }
+
+  section { padding: 64px 0; }
+  section h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 8px; }
+  section p.sub { color: #555; margin: 0 0 32px; max-width: 42em; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .card p { margin: 0; color: #444; font-size: .95rem; }
+  .card .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--vermelho); margin-bottom: 8px; }
+
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .shots figure { margin: 0; background: #fff; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; }
+  .shots img { width: 100%; display: block; }
+  .shots figcaption { padding: 12px 16px; font-size: .92rem; color: #444; }
+
+  .band { background: #fff; border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  ol.steps li { counter-increment: s; background: var(--gelo); border-radius: 12px; padding: 20px; }
+  ol.steps li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--grafite); color: #fff; font-weight: 800; margin-bottom: 10px; }
+  ol.steps h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  ol.steps p { margin: 0; font-size: .95rem; color: #444; }
+
+  details { background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p, details ol { color: #444; margin: 10px 0 0; }
+  details code { background: var(--gelo); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+
+  .aviso { background: #fff7e0; border: 2px solid #e8b931; border-radius: 12px; padding: 16px 20px; color: #5c4400; }
+  footer { background: var(--grafite); color: #bdbdbd; padding: 32px 0; font-size: .9rem; }
+  footer a { color: #fff; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .shots, .grid, ol.steps { grid-template-columns: minmax(0, 1fr); }
+    header.top nav { display: none; }
+    .btn { flex: 1 1 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <img src="img/icon.png" alt="">
+    <strong>MOTO PEÇAS O IRMÃO</strong>
+    <nav aria-label="Seções"><a href="#recursos">O que faz</a><a href="#telas">Telas</a><a href="#instalar">Como instalar</a><a href="#duvidas">Dúvidas</a></nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1>A venda, o estoque e a oficina <em>num programa só</em>.</h1>
+      <p class="lead">Feito para balcão de moto peças e oficina: leia o código de barras, receba em PIX, dinheiro ou cartão, controle o estoque, abra ordens de serviço e feche o caixa. Funciona <strong>sem internet</strong>, e os dados ficam no seu computador.</p>
+
+      <div class="dl" id="baixar">
+        <a class="btn" id="btn-win" href="https://github.com/thesignsSS/moto-pecas-o-irmao/releases/latest/download/MotoPecasOIrmao-Windows-Setup.exe">Baixar para Windows<small>Windows 10 ou 11 · 64 bits</small></a>
+        <a class="btn alt" id="btn-mac-arm" href="https://github.com/thesignsSS/moto-pecas-o-irmao/releases/latest/download/MotoPecasOIrmao-Mac-arm64.dmg">Baixar para Mac<small>Apple (M1, M2, M3, M4…)</small></a>
+        <a class="btn alt" id="btn-mac-x64" href="https://github.com/thesignsSS/moto-pecas-o-irmao/releases/latest/download/MotoPecasOIrmao-Mac-x64.dmg">Baixar para Mac<small>Intel</small></a>
+      </div>
+      <p class="note" id="os-hint">Versão 0.1 — primeira versão, em validação. O programa ainda não tem assinatura digital: o seu sistema vai mostrar um aviso na primeira abertura (veja <a href="#instalar">como instalar</a>).</p>
+    </div>
+    <img class="shot" src="img/venda-concluida.png" alt="Tela de venda concluída mostrando o total de R$ 64,00 e o troco de R$ 36,00" width="1500" height="832">
+  </div>
+</div>
+
+<section id="recursos">
+  <div class="wrap">
+    <h2>O que o programa faz</h2>
+    <p class="sub">Telas grandes, botões claros e atalhos no teclado. Nada de menu escondido.</p>
+    <div class="grid">
+      <div class="card"><span class="tag">Balcão</span><h3>Venda rápida (F2)</h3><p>Leitor de código de barras (USB) ou busca pelo nome. PIX, dinheiro com troco, débito, crédito e fiado, inclusive misturados na mesma venda.</p></div>
+      <div class="card"><span class="tag">Estoque</span><h3>Estoque e custo médio</h3><p>Entrada de peças, conferência física, aviso de estoque baixo e o custo médio de cada peça calculado sozinho.</p></div>
+      <div class="card"><span class="tag">Oficina</span><h3>Ordens de serviço (F3)</h3><p>Abra o serviço, lance as peças usadas, conclua e receba. Divisão automática da mão de obra entre mecânico e oficina, e repasse de cada mecânico.</p></div>
+      <div class="card"><span class="tag">Dinheiro</span><h3>Caixa e financeiro</h3><p>Abertura e fechamento do caixa com conferência, despesas, contas a pagar e a receber, transferências entre contas.</p></div>
+      <div class="card"><span class="tag">Etiquetas</span><h3>Código de barras próprio</h3><p>Peça sem código? O programa gera um código interno e imprime a etiqueta (EAN-13 ou Code 128) em impressora térmica ou folha comum.</p></div>
+      <div class="card"><span class="tag">Gestão</span><h3>Relatórios em Excel</h3><p>Resultado do período, últimos 30 dias, vendas, produtos mais vendidos, desempenho por mecânico. Tudo exporta para planilha.</p></div>
+      <div class="card"><span class="tag">Segurança</span><h3>Backup automático</h3><p>Um backup por dia sozinho, cópia para pendrive, verificação do banco e restauração com confirmação. Nada é apagado: erros se corrigem com cancelamento ou devolução, sempre com motivo.</p></div>
+      <div class="card"><span class="tag">Simples</span><h3>Sem internet e sem conta online</h3><p>Tudo roda no computador da loja. Não precisa de login nem de conta online.</p></div>
+      <div class="card"><span class="tag">Português</span><h3>Feito para o Brasil</h3><p>Tudo em português, valores em reais e datas no formato brasileiro.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="telas" class="band">
+  <div class="wrap">
+    <h2>Como é por dentro</h2>
+    <p class="sub">Imagens do modo de demonstração (dados fictícios, só para mostrar as telas).</p>
+    <div class="shots">
+      <figure><img src="img/servico-concluido.png" alt="Ordem de serviço concluída com a divisão da mão de obra entre mecânico e oficina" loading="lazy" width="1500" height="832"><figcaption>Serviço concluído: o programa mostra quanto fica com o mecânico e quanto fica com a oficina.</figcaption></figure>
+      <figure><img src="img/etiqueta.png" alt="Etiqueta de peça com nome, código de barras EAN-13 e preço" loading="lazy" width="900" height="520"><figcaption>Etiqueta com nome, código de barras e preço, pronta para imprimir.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="wrap">
+    <h2>Como instalar</h2>
+    <p class="sub">Leva uns 2 minutos. Como o programa ainda não tem assinatura digital paga, o Windows e o Mac mostram um aviso na primeira vez. É esperado.</p>
+    <ol class="steps">
+      <li><h3>1. Baixe</h3><p>Clique no botão do seu computador, lá em cima. Se estiver em dúvida no Mac: menu Apple → “Sobre este Mac”. Se aparecer “Chip: Apple”, escolha Apple; se aparecer “Intel”, escolha Intel.</p></li>
+      <li><h3>2. Instale</h3><p><strong>Windows:</strong> dê dois cliques no arquivo e siga as telas. <strong>Mac:</strong> abra o arquivo e arraste o ícone para a pasta Aplicativos.</p></li>
+      <li><h3>3. Abra</h3><p>Use o atalho da Área de Trabalho (Windows) ou o ícone em Aplicativos (Mac). Na primeira vez, abra o caixa e cadastre seus produtos (um por um ou importando uma planilha CSV).</p></li>
+    </ol>
+    <div style="height:20px"></div>
+    <details>
+      <summary>Windows mostrou “O Windows protegeu seu PC”</summary>
+      <p>Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>. Isso acontece porque o programa ainda não tem certificado digital pago.</p>
+    </details>
+    <details>
+      <summary>Mac disse que o app “não pode ser aberto” ou “está danificado”</summary>
+      <ol>
+        <li>Tente abrir o app uma vez e feche o aviso.</li>
+        <li>Abra <strong>Ajustes do Sistema → Privacidade e Segurança</strong>, role até o fim e clique em <strong>Abrir assim mesmo</strong>.</li>
+        <li>Se ainda não abrir, abra o Terminal e rode: <code>xattr -cr /Applications/MotoPecasOIrmao.app</code></li>
+      </ol>
+    </details>
+    <details>
+      <summary>Onde ficam os meus dados?</summary>
+      <p>No seu computador, nunca na internet. No Windows: <code>%APPDATA%\Moto Peças O Irmão</code>. No Mac: <code>~/Library/Application Support/Moto Peças O Irmão</code>. Em <strong>Ajustes e backup</strong> escolha uma pasta num pendrive ou HD externo para receber cópia de cada backup.</p>
+    </details>
+  </div>
+</section>
+
+<section id="duvidas" class="band">
+  <div class="wrap">
+    <h2>Dúvidas frequentes</h2>
+    <p class="sub"></p>
+    <details><summary>Precisa de internet?</summary><p>Não. Depois de baixar, o programa funciona sem internet.</p></details>
+    <details><summary>Qual leitor de código de barras funciona?</summary><p>Qualquer leitor USB que funcione como teclado (praticamente todos). Ele “digita” o código e aperta Enter. Códigos EAN-13, EAN-8, UPC e Code 128 são aceitos.</p></details>
+    <details><summary>Posso testar sem mexer nos meus dados?</summary><p>Sim. Existe um modo de demonstração com dados fictícios, separado do banco real, com uma faixa amarela de aviso.</p></details>
+    <details><summary>Como atualizo o programa?</summary><p>Baixe a versão nova e instale por cima. Os dados não são apagados e o programa faz um backup antes de qualquer atualização do banco.</p></details>
+    <details><summary>Tem emissão de nota fiscal?</summary><p>Não. O programa controla vendas, estoque, serviços e caixa, mas não emite nota fiscal.</p></details>
+    <div style="height:14px"></div>
+    <div class="aviso"><strong>Versão 0.1.</strong> Esta é a primeira versão, ainda em validação com uso real. Faça backup em pendrive desde o primeiro dia.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Moto Peças O Irmão · Horizonte, CE · <a href="https://github.com/thesignsSS/moto-pecas-o-irmao/releases">Todas as versões</a>
+  </div>
+</footer>
+
+<script>
+  // Destaca o botão do sistema do visitante. Sem JavaScript, os três botões continuam funcionando.
+  (function () {
+    var ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    var raw = navigator.userAgent || '';
+    var isWin = /win/i.test(ua) || /Windows/i.test(raw);
+    var isMac = /mac/i.test(ua) || /Macintosh/i.test(raw);
+    var win = document.getElementById('btn-win'), arm = document.getElementById('btn-mac-arm'), x64 = document.getElementById('btn-mac-x64');
+    var hint = document.getElementById('os-hint');
+    function primary(a) { a.classList.remove('alt'); }
+    function secondary(a) { a.classList.add('alt'); }
+    if (isMac) {
+      var dl = document.getElementById('baixar');
+      primary(arm); secondary(win); secondary(x64);
+      dl.insertBefore(arm, dl.firstChild); dl.insertBefore(x64, win);
+      hint.insertAdjacentHTML('afterbegin', 'Mac: use o botão de cima se o seu Mac é de 2020 em diante (chip Apple), ou o da Intel se for mais antigo. ');
+    } else if (isWin) {
+      primary(win); secondary(arm); secondary(x64);
+    } else {
+      hint.insertAdjacentHTML('afterbegin', 'Escolha a versão do seu computador. ');
+    }
+  })();
+</script>
+</body>
+</html>
