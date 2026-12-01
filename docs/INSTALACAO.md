@@ -1,26 +1,30 @@
-# Instalação e distribuição
+# Instalação e distribuição — Velomac
 
-## Para o usuário final
-A landing page (`site/`, publicada no GitHub Pages) tem os botões de download para Windows e Mac e o passo a passo, inclusive os avisos de "editor desconhecido". Os instaladores **não são assinados**: não há certificado de código nem conta de desenvolvedor Apple.
+## Como funciona
+- **Servidor (API)**: `src/server`, empacotado em `out/server/index.cjs`, roda em Docker na VPS da thesigns (`~/apps/velomac`, container `velomac-api-1`, volume `velomac_velomac-data` com `velomac.db` e `backups/`). Fica atrás do Traefik do Dokploy em **https://velomac.thesignssolution.com** (certificado Let's Encrypt automático).
+- **DNS**: precisa de um registro A `velomac.thesignssolution.com → 159.195.225.65`. Sem ele o app instalado não conecta.
+- **App**: Electron; o instalador já aponta para o endereço acima. Para testar contra outro servidor: variável `VELOMAC_API_URL`.
+- **Login**: contas na tabela `users` (senha em scrypt). Criar/trocar senha: `ssh -t thesigns-vps 'docker exec -it velomac-api-1 node server.cjs create-user <usuario>'` (ou `set-password`). A senha é pedida sem aparecer na tela.
+- **Atualizar a API**: `deploy/deploy.sh` (o banco fica no volume; a migração faz backup antes).
+- **Backups**: o servidor faz 1 por dia e antes de cada migração; no app, Ajustes → Backup → "Baixar cópia" salva no computador.
 
-## Estado atual da publicação (28/11/2026)
-- Repositório público: https://github.com/thesignsSS/moto-pecas-o-irmao · página: https://thesignsss.github.io/moto-pecas-o-irmao/ · Release `v0.1.0` com os 3 instaladores (enviados manualmente com `gh release create`).
-- A página é servida pela branch `gh-pages` (cópia da pasta `site/`). Para atualizar: copie `site/` para a branch `gh-pages` e faça push.
-- Os workflows em `.github/workflows/` (ci, release, pages) estão no disco mas **não foram enviados**: o token do `gh` não tem o escopo `workflow`. Para liberar: `gh auth refresh -h github.com -u thesignssoftwaresolution-hash -s workflow`, depois `git add .github && git commit && git push`. Com eles, trocar a origem do Pages para "GitHub Actions".
+## Publicação
+- Repositório público: https://github.com/thesignsSS/velomac · página: https://thesignsss.github.io/velomac/ (branch `gh-pages`, cópia de `site/`).
+- Os workflows em `.github/workflows/` ainda não foram enviados: o token do `gh` não tem o escopo `workflow` (`gh auth refresh -h github.com -u thesignssoftwaresolution-hash -s workflow`).
 
 ## Como os instaladores são gerados
-O SQLite (`better-sqlite3`) traz binários prontos para Windows, macOS e Linux, então **não há compilação nativa** e tudo pode ser empacotado de qualquer sistema:
+O app não tem mais banco local; tudo pode ser empacotado a partir do Mac:
 ```
 npm ci
 npm run build
 npx electron-builder --mac --arm64 --x64 --win --x64 --publish never
 ```
-Saída em `dist/`: `MotoPecasOIrmao-Windows-Setup.exe`, `MotoPecasOIrmao-Mac-arm64.dmg`, `MotoPecasOIrmao-Mac-x64.dmg`. Os nomes são fixos porque a landing page aponta para `releases/latest/download/<nome>`.
+Saída em `dist/`: `Velomac-Windows-Setup.exe`, `Velomac-Mac-arm64.dmg`, `Velomac-Mac-x64.dmg`. Os nomes são fixos porque a landing page aponta para `releases/latest/download/<nome>`.
 
 Pelo GitHub: `git tag v0.1.1 && git push origin v0.1.1` dispara `.github/workflows/release.yml`, que gera os 3 arquivos e cria a Release. O `ci.yml` roda typecheck, testes e e2e em Windows e macOS a cada push.
 
 Detalhes que já deram problema:
-- **O nome do pacote precisa ser ASCII** (`productName: MotoPecasOIrmao`). Com "ç/ã" no nome do executável, o app empacotado no macOS fecha ao abrir (SIGTRAP no dyld). O nome bonito aparece por `CFBundleDisplayName` (Mac) e `shortcutName` (Windows). A pasta de dados continua `Moto Peças O Irmão`, porque vem do `productName` do `package.json`.
+- **O nome do pacote precisa ser ASCII** (`productName: Velomac`). Com "ç/ã" no nome do executável, o app empacotado no macOS fecha ao abrir (SIGTRAP no dyld). O nome bonito aparece por `CFBundleDisplayName` (Mac) e `shortcutName` (Windows). A pasta de dados continua `Moto Peças O Irmão`, porque vem do `productName` do `package.json`.
 - **Mac Apple Silicon exige assinatura**, mesmo que ad-hoc (`mac.identity: '-'`, `hardenedRuntime: false`). Sem isso o app fecha na hora.
 
 ## O que foi validado
@@ -38,4 +42,4 @@ Detalhes que já deram problema:
 - [ ] Desinstalar não apaga os dados (`deleteAppDataOnUninstall: false`).
 
 ## Onde ficam os dados
-Windows: `%APPDATA%\Moto Peças O Irmão\data\mpoi.db` (backups em `...\backups\`). Mac: `~/Library/Application Support/Moto Peças O Irmão/`. Para trocar de computador: copie um backup e use Ajustes → "Restaurar de um arquivo".
+No servidor (volume Docker `velomac_velomac-data` na VPS). No computador fica só a sessão de login, criptografada pelo sistema.
