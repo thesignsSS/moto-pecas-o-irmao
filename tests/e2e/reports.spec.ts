@@ -1,13 +1,11 @@
-import { test, expect, _electron as electron } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { launchApp } from './app'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
 test('relatórios: resultado, 30 dias, categoria nova e transferência bloqueada sem saldo', async () => {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mpoi-e2e-'))
-  const app = await electron.launch({ args: ['.'], env: { ...process.env, MPOI_DEMO: '1', MPOI_USER_DATA: userData } })
-  const win = await app.firstWindow()
-  await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
+  const { app, win, close } = await launchApp()
   await win.getByRole('button', { name: /Relatórios/ }).click()
   await expect(win.getByText('RESULTADO OPERACIONAL')).toBeVisible()
   await expect(win.getByText('FATURAMENTO', { exact: true })).toBeVisible()
@@ -23,5 +21,5 @@ test('relatórios: resultado, 30 dias, categoria nova e transferência bloqueada
   await expect(win.getByText(/Categoria criada/)).toBeVisible()
   await win.getByRole('tab', { name: 'Cancelamentos e diferenças' }).click()
   await expect(win.getByRole('tab', { name: 'Cancelamentos e diferenças', selected: true })).toBeVisible()
-  await app.close()
+  await close()
 })

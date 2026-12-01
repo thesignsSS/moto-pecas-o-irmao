@@ -1,14 +1,14 @@
 {
-  "name": "moto-pecas-o-irmao",
-  "productName": "Moto Peças O Irmão",
-  "version": "0.1.2",
-  "description": "Sistema de gestão da oficina e loja de peças Moto Peças O Irmão",
+  "name": "velomac",
+  "productName": "Velomac",
+  "version": "0.2.0",
+  "description": "Velomac — sistema para oficina e loja de peças de moto",
   "main": "./out/main/index.js",
-  "author": "Moto Peças O Irmão",
+  "author": "thesigns",
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",
-    "build": "electron-vite build",
+    "build": "electron-vite build && npm run build:server",
     "preview": "electron-vite preview",
     "rebuild": "electron-rebuild -f -w better-sqlite3",
     "typecheck": "tsc --noEmit",
@@ -16,8 +16,11 @@
     "test:e2e": "playwright test",
     "dist:win": "npm run build && electron-builder --win --x64 --publish never",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
-    "dev:demo": "cross-env MPOI_DEMO=1 electron-vite dev",
-    "icon": "electron scripts/make-icon.cjs"
+    "icon": "electron scripts/make-icon.cjs",
+    "build:server": "rolldown src/server/main.ts -p node -f cjs -e better-sqlite3 -o out/server/index.cjs",
+    "server": "node out/server/index.cjs",
+    "dev:server": "npm run build:server && cross-env VELOMAC_DATA_DIR=./data-dev node out/server/index.cjs",
+    "dev:server:demo": "npm run build:server && cross-env VELOMAC_DEMO=1 VELOMAC_DEMO_USER=demo VELOMAC_DEMO_PASSWORD=demo12345 VELOMAC_DATA_DIR=./data-dev node out/server/index.cjs"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.2.1",
@@ -51,8 +54,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/thesignsSS/moto-pecas-o-irmao.git"
+    "url": "git+https://github.com/thesignsSS/velomac.git"
   },
-  "homepage": "https://thesignsss.github.io/moto-pecas-o-irmao/",
+  "homepage": "https://thesignsss.github.io/velomac/",
   "license": "UNLICENSED"
 }

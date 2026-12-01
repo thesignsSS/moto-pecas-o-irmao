@@ -1,0 +1,25 @@
+# Sobe a API atrás do Traefik do Dokploy, com HTTPS automático (Let's Encrypt).
+# DNS necessário: registro A velomac.thesignssolution.com -> 159.195.225.65
+name: velomac
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    image: velomac-api:latest
+    restart: unless-stopped
+    volumes: [velomac-data:/data]
+    networks: [dokploy-network]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.velomac-web.rule: Host(`velomac.thesignssolution.com`)
+      traefik.http.routers.velomac-web.entrypoints: web
+      traefik.http.routers.velomac-web.middlewares: redirect-to-https@file
+      traefik.http.routers.velomac-websecure.rule: Host(`velomac.thesignssolution.com`)
+      traefik.http.routers.velomac-websecure.entrypoints: websecure
+      traefik.http.routers.velomac-websecure.tls.certresolver: letsencrypt
+      traefik.http.services.velomac.loadbalancer.server.port: "8787"
+volumes:
+  velomac-data:
+networks:
+  dokploy-network:
+    external: true

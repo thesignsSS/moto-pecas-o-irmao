@@ -39,7 +39,7 @@ describe('ordens de serviço', () => {
     expect(currentVersion(db)).toBe(1)
     db.prepare(`INSERT INTO people (id,name,role,created_at,updated_at) VALUES ('x','Zé','mecanico','a','a')`).run()
     migrate(db)
-    expect(currentVersion(db)).toBe(2)
+    expect(currentVersion(db)).toBe(3)
     expect(db.prepare(`SELECT COUNT(*) n FROM people`).get()).toEqual({ n: 2 })
   })
 

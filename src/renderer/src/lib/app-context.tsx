@@ -8,7 +8,9 @@ type Toast = { id: number; kind: 'ok' | 'error'; text: string }
 type Ctx = {
   page: Page; go: (p: Page) => void
   people: Person[]; person: Person | null; setPersonId: (id: string) => void; reloadPeople: () => void
-  info: { demo: boolean; version: string; dbFile: string; backupDir: string; autostart?: boolean } | null
+  info: { demo: boolean; version: string; appVersion?: string; apiUrl?: string; user?: string; autostart?: boolean } | null
+  auth: { loggedIn: boolean; username: string | null } | null
+  signedIn: (username: string) => void; signOut: () => Promise<void>
   toast: (kind: 'ok' | 'error', text: string) => void; toasts: Toast[]
   soundOn: boolean; setSoundOn: (v: boolean) => void
   cashOpen: boolean | null; refreshCash: () => void
@@ -22,13 +24,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [people, setPeople] = useState<Person[]>([])
   const [personId, setPid] = useState<string>(() => { try { return localStorage.getItem('mpoi.person') ?? '' } catch { return '' } })
   const [info, setInfo] = useState<Ctx['info']>(null)
+  const [auth, setAuth] = useState<Ctx['auth']>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [soundOn, setSoundState] = useState(() => { try { return localStorage.getItem('mpoi.sound') !== '0' } catch { return true } })
   const [cashOpen, setCashOpen] = useState<boolean | null>(null)
 
   const reloadPeople = useCallback(() => { void call<Person[]>('people:list').then(setPeople) }, [])
   const refreshCash = useCallback(() => { void call('cash:current').then((c) => setCashOpen(!!c)).catch(() => setCashOpen(null)) }, [])
-  useEffect(() => { reloadPeople(); refreshCash(); void call('app:info').then(setInfo) }, [reloadPeople, refreshCash])
+  // Só carrega dados depois do login; sessão expirada volta para a tela de entrada.
+  useEffect(() => { void call<{ loggedIn: boolean; username: string | null }>('auth:status').then(setAuth) }, [])
+  useEffect(() => {
+    if (!auth?.loggedIn) return
+    reloadPeople(); refreshCash(); void call('app:info').then(setInfo).catch(() => setInfo(null))
+  }, [auth?.loggedIn, reloadPeople, refreshCash])
+  useEffect(() => {
+    const h = () => setAuth({ loggedIn: false, username: null })
+    window.addEventListener('velomac:unauthenticated', h)
+    return () => window.removeEventListener('velomac:unauthenticated', h)
+  }, [])
+  const signedIn = useCallback((username: string) => { go('home'); setAuth({ loggedIn: true, username }) }, [])
+  const signOut = useCallback(async () => { await call('auth:logout').catch(() => undefined); setInfo(null); setAuth({ loggedIn: false, username: null }) }, [])
 
   const person = useMemo(() => people.find((p) => p.id === personId) ?? people[0] ?? null, [people, personId])
   const setPersonId = (id: string) => { setPid(id); try { localStorage.setItem('mpoi.person', id) } catch { /* ok */ } }
@@ -46,7 +61,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [toast])
 
   return (
-    <AppCtx.Provider value={{ page, go, people, person, setPersonId, reloadPeople, info, toast, toasts, soundOn, setSoundOn, cashOpen, refreshCash, run }}>
+    <AppCtx.Provider value={{ page, go, people, person, setPersonId, reloadPeople, info, auth, signedIn, signOut, toast, toasts, soundOn, setSoundOn, cashOpen, refreshCash, run }}>
       {children}
     </AppCtx.Provider>
   )

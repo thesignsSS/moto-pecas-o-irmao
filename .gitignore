@@ -11,3 +11,5 @@ tests/e2e/*.png
 tests/e2e/*.pdf
 test-results/
 dist/
+data-dev
+data-server

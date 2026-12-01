@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { makeCtx, addProduct, OWNER } from './helpers'
-import { dispatch } from '../src/main/dispatch'
-import { dbHandlers } from '../src/main/handlers'
-import { CHANNELS } from '../src/shared/channels'
+import { dispatch } from '../src/api/dispatch'
+import { dbHandlers } from '../src/api/handlers'
+import { CHANNELS, LOCAL_CHANNELS, SERVER_SYSTEM_CHANNELS } from '../src/shared/channels'
 
 describe('IPC', () => {
   it('recusa canais fora da allow-list', () => {
@@ -23,7 +23,7 @@ describe('IPC', () => {
     expect(r).toMatchObject({ ok: false, error: { code: 'negative_stock' } })
   })
   it('todo canal de banco declarado tem handler; allow-list e handlers estão em sincronia', () => {
-    const system = ['app:info', 'app:setAutostart', 'app:pickCsv', 'app:saveCsv', 'app:printLabels', 'backup:list', 'backup:create', 'backup:verify', 'backup:restore', 'backup:pickExternal', 'backup:export']
+    const system: string[] = [...LOCAL_CHANNELS, ...SERVER_SYSTEM_CHANNELS]
     const missing = CHANNELS.filter((c) => !system.includes(c) && !(c in dbHandlers))
     expect(missing).toEqual([])
     expect(Object.keys(dbHandlers).filter((k) => !(CHANNELS as readonly string[]).includes(k))).toEqual([])

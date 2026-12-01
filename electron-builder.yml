@@ -1,25 +1,23 @@
-appId: br.com.motopecasoirmao.app
-# Nome do pacote em ASCII: com "ç/ã" no nome do executável o app empacotado no macOS fecha ao abrir (SIGTRAP no dyld).
-# O nome bonito aparece ao usuário via CFBundleDisplayName (mac) e shortcutName (Windows).
-productName: MotoPecasOIrmao
-npmRebuild: false   # better-sqlite3 já traz binários prontos para win32/darwin/linux (N-API): sem compilar, dá para gerar o instalador de qualquer sistema
-copyright: Moto Peças O Irmão
+appId: br.com.velomac.app
+# Nome do pacote em ASCII: com acento no nome do executável o app empacotado no macOS fecha ao abrir (SIGTRAP no dyld).
+productName: Velomac
+npmRebuild: false   # o app não usa mais módulo nativo (o banco fica no servidor)
+copyright: thesigns
 directories: { output: dist, buildResources: build }
-files: [out/**, package.json, build/icon.png]
-asarUnpack: ['**/node_modules/better-sqlite3/**']
+files: ['out/main/**', 'out/preload/**', 'out/renderer/**', package.json, build/icon.png]
 # Nomes fixos: a landing page aponta para releases/latest/download/<nome>
 win:
   target: [{ target: nsis, arch: [x64] }]
   icon: build/icon.ico
-  artifactName: MotoPecasOIrmao-Windows-Setup.${ext}
+  artifactName: Velomac-Windows-Setup.${ext}
 nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: Moto Peças O Irmão
-  uninstallDisplayName: Moto Peças O Irmão
+  shortcutName: Velomac
+  uninstallDisplayName: Velomac
   deleteAppDataOnUninstall: false   # NUNCA apagar o banco ao desinstalar/atualizar
 mac:
   target: [dmg]
@@ -27,8 +25,8 @@ mac:
   category: public.app-category.business
   hardenedRuntime: false            # com assinatura ad-hoc o runtime reforçado bloqueia as bibliotecas nativas (SQLite)
   identity: '-'                     # assinatura ad-hoc (sem certificado Apple): obrigatória em Macs Apple Silicon; o macOS ainda mostra aviso na 1ª abertura
-  artifactName: MotoPecasOIrmao-Mac-${arch}.${ext}
+  artifactName: Velomac-Mac-${arch}.${ext}
   extendInfo:
-    CFBundleDisplayName: Moto Peças O Irmão
+    CFBundleDisplayName: Velomac
 dmg:
-  title: Moto Peças O Irmão
+  title: Velomac

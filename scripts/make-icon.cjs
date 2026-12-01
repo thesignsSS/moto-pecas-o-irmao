@@ -8,7 +8,7 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" vi
 <circle cx="256" cy="210" r="118" fill="#B91C1C"/><circle cx="256" cy="210" r="52" fill="#242424"/>
 <g fill="#F4F4F4"><rect x="244" y="70" width="24" height="40" rx="6"/><rect x="244" y="310" width="24" height="40" rx="6" transform="rotate(0)"/>
 <rect x="116" y="198" width="40" height="24" rx="6"/><rect x="356" y="198" width="40" height="24" rx="6"/></g>
-<text x="256" y="440" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="92" fill="#F4F4F4" letter-spacing="4">MPI</text>
+<text x="256" y="440" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="78" fill="#F4F4F4" letter-spacing="2">VELOMAC</text>
 </svg>`
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ show: false, width: 512, height: 512, useContentSize: true, transparent: true, frame: false, webPreferences: { offscreen: true } })

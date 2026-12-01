@@ -1,4 +1,5 @@
-import { test, expect, _electron as electron } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { launchApp } from './app'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -6,9 +7,7 @@ import { openCash } from './open-cash'
 
 // Notebook simples da oficina: 1366x768. Nenhuma tela pode estourar na horizontal nem esconder o botão principal.
 test('todas as telas cabem em 1366x768 sem rolagem horizontal', async () => {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mpoi-e2e-'))
-  const app = await electron.launch({ args: ['.'], env: { ...process.env, MPOI_DEMO: '1', MPOI_USER_DATA: userData } })
-  const win = await app.firstWindow()
+  const { app, win, close } = await launchApp()
   await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.unmaximize(); w.setContentSize(1366, 768) })
   await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
   await expect.poll(() => win.evaluate(() => window.innerWidth)).toBe(1366)
@@ -26,5 +25,5 @@ test('todas as telas cabem em 1366x768 sem rolagem horizontal', async () => {
     await win.screenshot({ path: `tests/e2e/layout-${name.replace(/\W+/g, '-').toLowerCase()}.png` })
   }
   expect(overflow).toEqual([])
-  await app.close()
+  await close()
 })

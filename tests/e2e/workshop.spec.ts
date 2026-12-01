@@ -1,14 +1,12 @@
-import { test, expect, _electron as electron } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { launchApp } from './app'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { openCash } from './open-cash'
 
 test('oficina: cadastra mecânico, registra serviço feito e paga o repasse', async () => {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mpoi-e2e-'))
-  const app = await electron.launch({ args: ['.'], env: { ...process.env, MPOI_DEMO: '1', MPOI_USER_DATA: userData } })
-  const win = await app.firstWindow()
-  await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
+  const { app, win, close } = await launchApp()
   await openCash(win)
   await win.keyboard.press('F3')
   await expect(win.getByRole('heading', { name: 'Serviços' })).toBeVisible()
@@ -50,14 +48,11 @@ test('oficina: cadastra mecânico, registra serviço feito e paga o repasse', as
   await win.getByLabel('Pago em').selectOption('pix') // dinheiro exigiria caixa aberto
   await win.getByRole('button', { name: /Confirmar pagamento de/ }).click()
   await expect(win.getByText('Repasse registrado')).toBeVisible()
-  await app.close()
+  await close()
 })
 
 test('oficina: alterar a mão de obra de um serviço aberto grava e conclui com o novo valor', async () => {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mpoi-e2e-'))
-  const app = await electron.launch({ args: ['.'], env: { ...process.env, MPOI_DEMO: '1', MPOI_USER_DATA: userData } })
-  const win = await app.firstWindow()
-  await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
+  const { app, win, close } = await launchApp()
   await openCash(win)
   await win.keyboard.press('F3')
   await win.getByRole('button', { name: /Novo serviço/ }).first().click()
@@ -73,5 +68,5 @@ test('oficina: alterar a mão de obra de um serviço aberto grava e conclui com 
   await expect(win.getByRole('dialog').locator('input[placeholder="0,00"]')).toHaveValue('120,00')
   await win.getByRole('button', { name: 'Concluir serviço' }).click()
   await expect(win.getByText(/Divisão da mão de obra: mecânico R\$\s?0,00 · oficina R\$\s?120,00/)).toBeVisible()
-  await app.close()
+  await close()
 })

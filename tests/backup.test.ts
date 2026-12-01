@@ -67,17 +67,17 @@ describe('backup e restauração', () => {
 describe('migrations', () => {
   it('chama backup antes de migrar apenas em banco existente e é idempotente', () => {
     const { db } = fileDb(); let called = 0
-    const extra = [...migrations, { version: 3, name: 'teste', sql: 'CREATE TABLE _t (id INTEGER)' }]
-    expect(migrate(db, { list: extra, beforeMigrate: () => called++ })).toBe(3)
+    const extra = [...migrations, { version: 4, name: 'teste', sql: 'CREATE TABLE _t (id INTEGER)' }]
+    expect(migrate(db, { list: extra, beforeMigrate: () => called++ })).toBe(4)
     expect(called).toBe(1)
-    expect(migrate(db, { list: extra, beforeMigrate: () => called++ })).toBe(3); expect(called).toBe(1)
+    expect(migrate(db, { list: extra, beforeMigrate: () => called++ })).toBe(4); expect(called).toBe(1)
     db.close()
   })
   it('migration que falha faz rollback e mantém a versão', () => {
     const { db } = fileDb()
-    const bad = [...migrations, { version: 3, name: 'ruim', sql: 'CREATE TABLE ok_t (id INTEGER); CREATE TABLE ok_t (id INTEGER);' }]
+    const bad = [...migrations, { version: 4, name: 'ruim', sql: 'CREATE TABLE ok_t (id INTEGER); CREATE TABLE ok_t (id INTEGER);' }]
     expect(() => migrate(db, { list: bad })).toThrow()
-    expect(db.pragma('user_version', { simple: true })).toBe(2)
+    expect(db.pragma('user_version', { simple: true })).toBe(3)
     expect(db.prepare(`SELECT name FROM sqlite_master WHERE name='ok_t'`).get()).toBeUndefined()
     db.close()
   })

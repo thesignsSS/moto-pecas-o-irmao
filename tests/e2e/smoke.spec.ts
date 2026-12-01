@@ -1,14 +1,12 @@
-import { test, expect, _electron as electron } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { launchApp } from './app'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
 // Requer `npm run build` antes. Usa banco temporário em modo demonstração.
 test('abre caixa, vende por código de barras em dinheiro e vê troco', async () => {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mpoi-e2e-'))
-  const app = await electron.launch({ args: ['.'], env: { ...process.env, MPOI_DEMO: '1', MPOI_USER_DATA: userData } })
-  const win = await app.firstWindow()
-  await expect(win.getByText('MODO DEMONSTRAÇÃO')).toBeVisible()
+  const { app, win, close } = await launchApp()
 
   // abrir caixa
   await win.getByRole('button', { name: /Caixa/ }).first().click()
@@ -37,5 +35,5 @@ test('abre caixa, vende por código de barras em dinheiro e vê troco', async ()
   const scan2 = win.getByLabel('Ler código ou pesquisar produto')
   await scan2.fill('0000999'); await scan2.press('Enter')
   await expect(win.getByText('Código não cadastrado')).toBeVisible()
-  await app.close()
+  await close()
 })

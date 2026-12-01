@@ -1,9 +1,10 @@
 import type Database from 'better-sqlite3'
 import m001 from './migrations/001_core'
 import m002 from './migrations/002_workshop'
+import m003 from './migrations/003_auth'
 
 export type Migration = { version: number; name: string; sql: string }
-export const migrations: Migration[] = [m001, m002]
+export const migrations: Migration[] = [m001, m002, m003]
 
 export type Db = Database.Database
 
